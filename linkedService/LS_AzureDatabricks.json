@@ -13,14 +13,7 @@
 				},
 				"secretName": "adb-token"
 			},
-			"newClusterNodeType": "Standard_DS3_v2",
-			"newClusterNumOfWorker": "0",
-			"newClusterSparkEnvVars": {
-				"PYSPARK_PYTHON": "/databricks/python3/bin/python3"
-			},
-			"newClusterVersion": "16.4.x-scala2.12",
-			"clusterOption": "Fixed",
-			"newClusterInitScripts": []
+			"existingClusterId": "1126-184409-sksxvs0r"
 		}
 	},
 	"type": "Microsoft.DataFactory/factories/linkedservices"
