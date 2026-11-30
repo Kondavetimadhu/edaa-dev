@@ -17,6 +17,9 @@
 		"LS_ADLS_properties_typeProperties_url": {
 			"value": "https://novstorageaccount.dfs.core.windows.net/"
 		},
+		"LS_AzureDatabricks_properties_typeProperties_existingClusterId": {
+			"value": "1126-184409-sksxvs0r"
+		},
 		"LS_PostgreSql_properties_typeProperties_server": {
 			"value": "ep-lively-leaf-be2e60ia-pooler.c-9.us-east-2.aws.neon.tech"
 		},
