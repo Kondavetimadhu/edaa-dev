@@ -115,97 +115,11 @@
 				]
 			},
 			{
-				"name": "Landing_to_Bronze",
-				"type": "DatabricksNotebook",
-				"dependsOn": [
-					{
-						"activity": "Source to landing ingestion",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"notebookPath": "/edaa-dev/edaa-dev-adb/Landing_to_Bronze",
-					"baseParameters": {
-						"source_system": {
-							"value": "@activity('Read Table Details').output.firstRow.source_system",
-							"type": "Expression"
-						},
-						"table_name": {
-							"value": "@activity('Read Table Details').output.firstRow.bronze_table_name",
-							"type": "Expression"
-						},
-						"landing_timestamp": {
-							"value": "@variables('Start_time')",
-							"type": "Expression"
-						}
-					}
-				},
-				"linkedServiceName": {
-					"referenceName": "LS_AzureDatabricks",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
-				"name": "Bronz_to_silver",
-				"type": "DatabricksNotebook",
-				"dependsOn": [
-					{
-						"activity": "Landing_to_Bronze",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"notebookPath": "/edaa-dev/edaa-dev-adb/Bronze_to_Silver",
-					"baseParameters": {
-						"table_name": {
-							"value": "@activity('Read Table Details').output.firstRow.silver_table_name",
-							"type": "Expression"
-						},
-						"landing_timestamp": {
-							"value": "@variables('Start_time')",
-							"type": "Expression"
-						},
-						"merge_keys": {
-							"value": "@coalesce(activity('Read Table Details').output.firstRow.merge_keys, '')",
-							"type": "Expression"
-						},
-						"load_type": {
-							"value": "@activity('Read Table Details').output.firstRow.load_type",
-							"type": "Expression"
-						}
-					}
-				},
-				"linkedServiceName": {
-					"referenceName": "LS_AzureDatabricks",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
 				"name": "update success status",
 				"type": "Script",
 				"dependsOn": [
 					{
-						"activity": "Bronz_to_silver",
+						"activity": "Landing to Silver",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -228,7 +142,7 @@
 						{
 							"type": "Query",
 							"text": {
-								"value": "update ctrl.audit_log \nSET     STATUS = 'SUCCESS' , end_time = SYSDATETIME() , records_written = @{activity('Bronz_to_silver').output.runOutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}",
+								"value": "update ctrl.audit_log \nSET     STATUS = 'SUCCESS' , end_time = SYSDATETIME() , records_written = @{activity('Landing to Silver').output.runOutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}\n",
 								"type": "Expression"
 							}
 						}
@@ -320,7 +234,7 @@
 				"type": "IfCondition",
 				"dependsOn": [
 					{
-						"activity": "Bronz_to_silver",
+						"activity": "Landing to Silver",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -363,6 +277,33 @@
 							}
 						}
 					]
+				}
+			},
+			{
+				"name": "Landing to Silver",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "Source to landing ingestion",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "796269934752579"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AzureDatabricks",
+					"type": "LinkedServiceReference"
 				}
 			}
 		],
