@@ -23,10 +23,6 @@
 			"type": "string",
 			"defaultValue": "https://novstorageaccount.dfs.core.windows.net/"
 		},
-		"LS_AzureDatabricks_properties_typeProperties_existingClusterId": {
-			"type": "string",
-			"defaultValue": "1126-184409-sksxvs0r"
-		},
 		"LS_PostgreSql_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "ep-lively-leaf-be2e60ia-pooler.c-9.us-east-2.aws.neon.tech"
@@ -77,7 +73,7 @@
 								"partitionOption": "None"
 							},
 							"dataset": {
-								"referenceName": "AzureSqlTable1",
+								"referenceName": "azuresqltable1",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -169,97 +165,11 @@
 						]
 					},
 					{
-						"name": "Landing_to_Bronze",
-						"type": "DatabricksNotebook",
-						"dependsOn": [
-							{
-								"activity": "Source to landing ingestion",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"notebookPath": "/edaa-dev/edaa-dev-adb/Landing_to_Bronze",
-							"baseParameters": {
-								"source_system": {
-									"value": "@activity('Read Table Details').output.firstRow.source_system",
-									"type": "Expression"
-								},
-								"table_name": {
-									"value": "@activity('Read Table Details').output.firstRow.bronze_table_name",
-									"type": "Expression"
-								},
-								"landing_timestamp": {
-									"value": "@variables('Start_time')",
-									"type": "Expression"
-								}
-							}
-						},
-						"linkedServiceName": {
-							"referenceName": "LS_AzureDatabricks",
-							"type": "LinkedServiceReference"
-						}
-					},
-					{
-						"name": "Bronz_to_silver",
-						"type": "DatabricksNotebook",
-						"dependsOn": [
-							{
-								"activity": "Landing_to_Bronze",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"notebookPath": "/edaa-dev/edaa-dev-adb/Bronze_to_Silver",
-							"baseParameters": {
-								"table_name": {
-									"value": "@activity('Read Table Details').output.firstRow.silver_table_name",
-									"type": "Expression"
-								},
-								"landing_timestamp": {
-									"value": "@variables('Start_time')",
-									"type": "Expression"
-								},
-								"merge_keys": {
-									"value": "@coalesce(activity('Read Table Details').output.firstRow.merge_keys, '')",
-									"type": "Expression"
-								},
-								"load_type": {
-									"value": "@activity('Read Table Details').output.firstRow.load_type",
-									"type": "Expression"
-								}
-							}
-						},
-						"linkedServiceName": {
-							"referenceName": "LS_AzureDatabricks",
-							"type": "LinkedServiceReference"
-						}
-					},
-					{
 						"name": "update success status",
 						"type": "Script",
 						"dependsOn": [
 							{
-								"activity": "Bronz_to_silver",
+								"activity": "Landing to Silver",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -282,7 +192,7 @@
 								{
 									"type": "Query",
 									"text": {
-										"value": "update ctrl.audit_log \nSET     STATUS = 'SUCCESS' , end_time = SYSDATETIME() , records_written = @{activity('Bronz_to_silver').output.runOutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}",
+										"value": "update ctrl.audit_log \nSET     STATUS = 'SUCCESS' , end_time = SYSDATETIME() , records_written = @{activity('Landing to Silver').output.runOutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{pipeline().parameters.table_id}\n",
 										"type": "Expression"
 									}
 								}
@@ -337,7 +247,7 @@
 											"partitionOption": "None"
 										},
 										"dataset": {
-											"referenceName": "AzureSqlTable1",
+											"referenceName": "azuresqltable1",
 											"type": "DatasetReference",
 											"parameters": {}
 										}
@@ -375,7 +285,7 @@
 						"type": "IfCondition",
 						"dependsOn": [
 							{
-								"activity": "Bronz_to_silver",
+								"activity": "Landing to Silver",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -419,6 +329,33 @@
 								}
 							]
 						}
+					},
+					{
+						"name": "Landing to Silver",
+						"type": "DatabricksJob",
+						"dependsOn": [
+							{
+								"activity": "Source to landing ingestion",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"jobId": "796269934752579"
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureDatabricks",
+							"type": "LinkedServiceReference"
+						}
 					}
 				],
 				"policy": {
@@ -445,11 +382,11 @@
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/AzureSqlTable1')]",
+				"[concat(variables('factoryId'), '/datasets/azuresqltable1')]",
 				"[concat(variables('factoryId'), '/datasets/DS_PostgreSql')]",
 				"[concat(variables('factoryId'), '/datasets/LS_Parquet')]",
-				"[concat(variables('factoryId'), '/linkedServices/LS_AzureDatabricks')]",
-				"[concat(variables('factoryId'), '/linkedServices/AzureSqlDatabase1')]"
+				"[concat(variables('factoryId'), '/linkedServices/AzureSqlDatabase1')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_AzureDatabricks')]"
 			]
 		},
 		{
@@ -481,7 +418,7 @@
 								"partitionOption": "None"
 							},
 							"dataset": {
-								"referenceName": "AzureSqlTable1",
+								"referenceName": "azuresqltable1",
 								"type": "DatasetReference",
 								"parameters": {}
 							},
@@ -633,85 +570,13 @@
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/AzureSqlTable1')]",
+				"[concat(variables('factoryId'), '/datasets/azuresqltable1')]",
 				"[concat(variables('factoryId'), '/pipelines/PL_SOURCE_TO_SILVER_INNER')]",
 				"[concat(variables('factoryId'), '/linkedServices/AzureSqlDatabase1')]"
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/test')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Copy data1",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "PostgreSqlV2Source",
-								"query": "select * from public.hospitals",
-								"queryTimeout": "02:00:00"
-							},
-							"sink": {
-								"type": "ParquetSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "ParquetWriteSettings"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "DS_PostgreSql",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "LS_Parquet",
-								"type": "DatasetReference",
-								"parameters": {
-									"container": "landing",
-									"folder": "test"
-								}
-							}
-						]
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/DS_PostgreSql')]",
-				"[concat(variables('factoryId'), '/datasets/LS_Parquet')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/AzureSqlTable1')]",
+			"name": "[concat(parameters('factoryName'), '/azuresqltable1')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -842,8 +707,7 @@
 							"type": "LinkedServiceReference"
 						},
 						"secretName": "adb-token"
-					},
-					"existingClusterId": "[parameters('LS_AzureDatabricks_properties_typeProperties_existingClusterId')]"
+					}
 				}
 			},
 			"dependsOn": [
