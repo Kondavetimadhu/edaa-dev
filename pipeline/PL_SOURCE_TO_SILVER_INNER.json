@@ -317,7 +317,10 @@
 							"value": "@activity('Read Table Details').output.firstRow.load_type",
 							"type": "Expression"
 						},
-						"merge_keys": "@activity('Read Table Details').output.firstRow.merge_keys"
+						"merge_keys": {
+							"value": "@coalesce(activity('Read Table Details').output.firstRow.merge_keys, '')",
+							"type": "Expression"
+						}
 					}
 				},
 				"linkedServiceName": {
