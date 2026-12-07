@@ -136,7 +136,7 @@
 							"userProperties": [],
 							"typeProperties": {
 								"jobId": {
-									"value": "@if(equals(item().source_table_name, 'patient_360'), 94992566878597, if(equals(item().source_table_name, 'lab_test_trends'), 176082277330184, if(equals(item().source_table_name, 'hospital_daily_summary'), 645879392465980, 0)))",
+									"value": "@if(equals(item().gold_table_name, 'patient_360'), 94992566878597, if(equals(item().gold_table_name, 'lab_test_trends'), 176082277330184, if(equals(item().gold_table_name, 'hospital_daily_summary'), 645879392465980, 0)))",
 									"type": "Expression"
 								}
 							},
