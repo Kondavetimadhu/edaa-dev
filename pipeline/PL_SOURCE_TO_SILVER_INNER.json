@@ -457,7 +457,7 @@
 									"typeProperties": {
 										"variableName": "records_written",
 										"value": {
-											"value": "@string(coalesce(activity('ingest csv from source to landing').output.rowsCopied, activity('ingest csv from source to landing').output.filesWritten, 0))\n\n\n",
+											"value": "@string(coalesce(activity('ingest csv from source to landing').output.filesWritten, 0))\n\n\n",
 											"type": "Expression"
 										}
 									}
