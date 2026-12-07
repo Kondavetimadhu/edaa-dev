@@ -348,6 +348,8 @@
 								{
 									"name": "update failed status",
 									"type": "Script",
+									"state": "Inactive",
+									"onInactiveMarkAs": "Succeeded",
 									"dependsOn": [
 										{
 											"activity": "SILVER TO GOLD",
@@ -439,7 +441,7 @@
 											{
 												"type": "Query",
 												"text": {
-													"value": "update ctrl.audit_log\nset status='SUCCESS', end_time=SYSUTCDATETIME(),\n    records_written=@{coalesce(activity('SILVER TO GOLD').output.runOutput, 0)}\nwhere adf_run_id='@{pipeline().parameters.adf_run_id}' and\n      table_id=@{item().table_id}",
+													"value": "update ctrl.audit_log\nset status='SUCCESS', end_time=SYSUTCDATETIME(),\n    records_written=0\nwhere adf_run_id='@{pipeline().parameters.adf_run_id}' and\n      table_id=@{item().table_id}",
 													"type": "Expression"
 												}
 											}
