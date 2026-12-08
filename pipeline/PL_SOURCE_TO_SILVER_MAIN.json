@@ -4,6 +4,7 @@
 		"activities": [
 			{
 				"name": "Read Source Tables List",
+				"description": "reading table details ",
 				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
