@@ -348,8 +348,6 @@
 								{
 									"name": "update failed status",
 									"type": "Script",
-									"state": "Inactive",
-									"onInactiveMarkAs": "Succeeded",
 									"dependsOn": [
 										{
 											"activity": "SILVER TO GOLD",
