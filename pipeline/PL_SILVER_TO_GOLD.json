@@ -199,6 +199,9 @@
 				"type": "String"
 			}
 		},
+		"folder": {
+			"name": "PROJECT1"
+		},
 		"annotations": []
 	}
 }

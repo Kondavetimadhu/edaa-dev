@@ -519,6 +519,9 @@
 				"defaultValue": "0"
 			}
 		},
+		"folder": {
+			"name": "PROJECT1"
+		},
 		"annotations": []
 	}
 }
